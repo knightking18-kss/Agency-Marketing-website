@@ -1,10 +1,10 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import type { Request } from 'express';
 import { env } from '../config/env.ts';
 
 function keyGenerator(req: Request): string {
-  // req.ip respects `trust proxy`. Never key on raw body content.
-  return req.ip ?? 'unknown';
+  // req.ip respects `trust proxy`. ipKeyGenerator normalizes IPv4/IPv6 subnets.
+  return ipKeyGenerator(req.ip ?? 'unknown');
 }
 
 const handler = (_req: Request, res: import('express').Response) => {

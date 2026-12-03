@@ -16,7 +16,7 @@ export function validate(schema: ZodType, source: Source = 'body') {
     }
     // assign parsed value
     if (source === 'body') req.body = result.data;
-    else if (source === 'query') (req as unknown as { query: unknown }).query = result.data;
+    else if (source === 'query') Object.assign(req.query as Record<string, unknown>, result.data); // req.query is getter-only in Express 5
     else req.params = result.data as Record<string, string>;
     next();
   };
@@ -26,3 +26,4 @@ export function param(req: Request, name: string): string {
   const v = req.params[name];
   return Array.isArray(v) ? (v[0] ?? '') : (v ?? '');
 }
+
