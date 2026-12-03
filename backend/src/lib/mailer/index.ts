@@ -21,7 +21,10 @@ export class LogMailer implements Mailer {
   readonly name = 'log';
   async send(msg: EmailMessage): Promise<void> {
     logger.info('email (not sent; log transport)', {
-      to: msg.to, subject: msg.subject, from: msg.from ?? env.MAIL_FROM, replyTo: msg.replyTo,
+      to: msg.to,
+      subject: msg.subject,
+      from: msg.from ?? env.MAIL_FROM,
+      replyTo: msg.replyTo,
       // body intentionally truncated in logs
       preview: msg.text.slice(0, 280),
     });
@@ -33,7 +36,10 @@ export class ResendMailer implements Mailer {
   readonly name = 'resend';
   private readonly apiKey: string;
   private readonly apiUrl: string;
-  constructor(apiKey: string, apiUrl: string) { this.apiKey = apiKey; this.apiUrl = apiUrl; }
+  constructor(apiKey: string, apiUrl: string) {
+    this.apiKey = apiKey;
+    this.apiUrl = apiUrl;
+  }
 
   async send(msg: EmailMessage): Promise<void> {
     const res = await fetch(`${this.apiUrl.replace(/\/$/, '')}/emails`, {
@@ -60,7 +66,9 @@ export class ResendMailer implements Mailer {
 export class SmtpMailer implements Mailer {
   readonly name = 'smtp';
   private readonly cfg: { host: string; port: number; user: string; pass: string; secure: boolean };
-  constructor(cfg: { host: string; port: number; user: string; pass: string; secure: boolean }) { this.cfg = cfg; }
+  constructor(cfg: { host: string; port: number; user: string; pass: string; secure: boolean }) {
+    this.cfg = cfg;
+  }
 
   async send(msg: EmailMessage): Promise<void> {
     type Nodemailer = { createTransport: (cfg: unknown) => { sendMail: (msg: unknown) => Promise<unknown> } };
@@ -71,12 +79,19 @@ export class SmtpMailer implements Mailer {
       throw new Error("SMTP transport requires the optional 'nodemailer' package. Run `npm i nodemailer`.");
     }
     const transport = nodemailer.createTransport({
-      host: this.cfg.host, port: this.cfg.port, secure: this.cfg.secure,
+      host: this.cfg.host,
+      port: this.cfg.port,
+      secure: this.cfg.secure,
       auth: this.cfg.user ? { user: this.cfg.user, pass: this.cfg.pass } : undefined,
     });
     await transport.sendMail({
-      from: msg.from ?? env.MAIL_FROM, to: msg.to, subject: msg.subject,
-      text: msg.text, html: msg.html, replyTo: msg.replyTo, headers: msg.headers,
+      from: msg.from ?? env.MAIL_FROM,
+      to: msg.to,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      replyTo: msg.replyTo,
+      headers: msg.headers,
     });
   }
 }
@@ -88,11 +103,15 @@ export function createMailer(): Mailer {
       return new ResendMailer(env.RESEND_API_KEY, env.RESEND_API_URL);
     case 'smtp':
       if (!env.SMTP_HOST) throw new Error('MAIL_TRANSPORT=smtp requires SMTP_HOST.');
-      return new SmtpMailer({ host: env.SMTP_HOST, port: env.SMTP_PORT, user: env.SMTP_USER, pass: env.SMTP_PASS, secure: env.SMTP_SECURE });
+      return new SmtpMailer({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+        secure: env.SMTP_SECURE,
+      });
     case 'log':
     default:
       return new LogMailer();
   }
 }
-
-

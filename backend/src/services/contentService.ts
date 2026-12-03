@@ -1,7 +1,5 @@
 import type { Database } from '../db/types.ts';
-import {
-  ServicesRepo, PortfolioRepo, TestimonialsRepo, TeamRepo, PostsRepo,
-} from '../repositories/contentRepo.ts';
+import { ServicesRepo, PortfolioRepo, TestimonialsRepo, TeamRepo, PostsRepo } from '../repositories/contentRepo.ts';
 import { slugify } from '../lib/slug.ts';
 import { AppError } from '../lib/httpError.ts';
 

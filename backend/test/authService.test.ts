@@ -15,7 +15,10 @@ describe('AuthService', () => {
   it('rejects unknown user and wrong password with same error', async () => {
     await seedAdmin(db);
     await expect(svc.login('nobody@example.com', 'x', {})).rejects.toMatchObject({ status: 401 });
-    await expect(svc.login('admin@example.com', 'wrong', {})).rejects.toMatchObject({ status: 401, message: 'Invalid email or password' });
+    await expect(svc.login('admin@example.com', 'wrong', {})).rejects.toMatchObject({
+      status: 401,
+      message: 'Invalid email or password',
+    });
   });
 
   it('rejects disabled users', async () => {
@@ -63,6 +66,8 @@ describe('AuthService', () => {
 
   it('createUser enforces unique email + lowercase', async () => {
     await svc.createUser({ email: 'New@Example.com', name: 'N', password: 'Password123!abcd', role: 'editor' });
-    await expect(svc.createUser({ email: 'new@example.com', name: 'N', password: 'Password123!abcd', role: 'editor' })).rejects.toMatchObject({ status: 409 });
+    await expect(
+      svc.createUser({ email: 'new@example.com', name: 'N', password: 'Password123!abcd', role: 'editor' }),
+    ).rejects.toMatchObject({ status: 409 });
   });
 });

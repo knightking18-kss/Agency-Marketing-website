@@ -4,18 +4,34 @@ import { nowIso } from '../lib/time.ts';
 import { uuid } from '../lib/crypto.ts';
 
 interface Row {
-  id: string; email: string; status: NewsletterStatus; confirm_token_hash: string | null;
-  unsubscribe_token_hash: string | null; source: string | null;
-  created_at: string; confirmed_at: string | null; unsubscribed_at: string | null;
+  id: string;
+  email: string;
+  status: NewsletterStatus;
+  confirm_token_hash: string | null;
+  unsubscribe_token_hash: string | null;
+  source: string | null;
+  created_at: string;
+  confirmed_at: string | null;
+  unsubscribed_at: string | null;
 }
 
 function map(r: Row): NewsletterSubscriber {
-  return { id: r.id, email: r.email, status: r.status, source: r.source, createdAt: r.created_at, confirmedAt: r.confirmed_at, unsubscribedAt: r.unsubscribed_at };
+  return {
+    id: r.id,
+    email: r.email,
+    status: r.status,
+    source: r.source,
+    createdAt: r.created_at,
+    confirmedAt: r.confirmed_at,
+    unsubscribedAt: r.unsubscribed_at,
+  };
 }
 
 export class NewsletterRepo {
   private readonly db: Database;
-  constructor(db: Database) { this.db = db; }
+  constructor(db: Database) {
+    this.db = db;
+  }
 
   async findByEmail(email: string): Promise<NewsletterSubscriber | undefined> {
     const r = await this.db.get<Row>('SELECT * FROM newsletter_subscribers WHERE email = ?', [email.toLowerCase()]);
@@ -33,7 +49,12 @@ export class NewsletterRepo {
   }
 
   /** Insert or refresh a pending subscriber (re-sends confirmation). Returns subscriber. */
-  async upsertPending(input: { email: string; confirmTokenHash: string; unsubscribeTokenHash: string; source?: string | null }): Promise<NewsletterSubscriber> {
+  async upsertPending(input: {
+    email: string;
+    confirmTokenHash: string;
+    unsubscribeTokenHash: string;
+    source?: string | null;
+  }): Promise<NewsletterSubscriber> {
     const email = input.email.toLowerCase();
     const existing = await this.findByEmail(email);
     if (existing) {
@@ -67,7 +88,10 @@ export class NewsletterRepo {
   async list(status?: NewsletterStatus, limit = 10_000): Promise<NewsletterSubscriber[]> {
     const where = status ? 'WHERE status = ?' : '';
     const params = status ? [status, limit] : [limit];
-    const rows = await this.db.query<Row>(`SELECT * FROM newsletter_subscribers ${where} ORDER BY created_at DESC LIMIT ?`, params);
+    const rows = await this.db.query<Row>(
+      `SELECT * FROM newsletter_subscribers ${where} ORDER BY created_at DESC LIMIT ?`,
+      params,
+    );
     return rows.map(map);
   }
 }

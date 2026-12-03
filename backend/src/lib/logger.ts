@@ -8,9 +8,24 @@ type Level = 'debug' | 'info' | 'warn' | 'error';
 const ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 
 const REDACT_KEYS = new Set([
-  'password', 'passwordhash', 'password_hash', 'token', 'csrf', 'csrftoken', 'authorization',
-  'cookie', 'set-cookie', 'secret', 'apikey', 'api_key', 'session', 'sessionid', 'accesstoken',
-  'refreshtoken', 'confirmtoken', 'unsubscribetoken',
+  'password',
+  'passwordhash',
+  'password_hash',
+  'token',
+  'csrf',
+  'csrftoken',
+  'authorization',
+  'cookie',
+  'set-cookie',
+  'secret',
+  'apikey',
+  'api_key',
+  'session',
+  'sessionid',
+  'accesstoken',
+  'refreshtoken',
+  'confirmtoken',
+  'unsubscribetoken',
 ]);
 
 function redact(value: unknown, depth = 0): unknown {

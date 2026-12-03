@@ -3,7 +3,13 @@ import { toCsv } from '../src/lib/csv.ts';
 
 describe('CSV export', () => {
   it('escapes quotes, commas, newlines', () => {
-    const csv = toCsv(['a', 'b'], [['x,y', 'he said "hi"'], ['line1\nline2', 'z']]);
+    const csv = toCsv(
+      ['a', 'b'],
+      [
+        ['x,y', 'he said "hi"'],
+        ['line1\nline2', 'z'],
+      ],
+    );
     expect(csv).toContain('"x,y"');
     expect(csv).toContain('"he said ""hi"""');
     expect(csv).toContain('"line1\nline2"');

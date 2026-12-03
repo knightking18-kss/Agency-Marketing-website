@@ -50,7 +50,10 @@ export async function verifyPassword(password: string, stored: string): Promise<
     const salt = Buffer.from(saltB64!, 'base64');
     const expected = Buffer.from(hashB64!, 'base64');
     const derived = await scryptAsync(password.normalize('NFKC'), salt, expected.length, {
-      N, r, p, maxmem: SCRYPT.maxmem,
+      N,
+      r,
+      p,
+      maxmem: SCRYPT.maxmem,
     });
     if (derived.length !== expected.length) return false;
     return timingSafeEqual(derived, expected);

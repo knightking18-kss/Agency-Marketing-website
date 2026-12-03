@@ -12,8 +12,12 @@ import type { Database } from '../src/db/types.ts';
 export class CaptureMailer implements Mailer {
   readonly name = 'capture';
   readonly sent: EmailMessage[] = [];
-  async send(msg: EmailMessage): Promise<void> { this.sent.push(msg); }
-  clear(): void { this.sent.length = 0; }
+  async send(msg: EmailMessage): Promise<void> {
+    this.sent.push(msg);
+  }
+  clear(): void {
+    this.sent.length = 0;
+  }
 }
 
 export async function makeDb(): Promise<Database> {
@@ -31,17 +35,29 @@ export async function makeApp(): Promise<{ app: Express; db: Database; mailer: C
 }
 
 /** Seed an admin user. */
-export async function seedAdmin(db: Database, email = 'admin@example.com', password = 'Password123!abcd'): Promise<void> {
+export async function seedAdmin(
+  db: Database,
+  email = 'admin@example.com',
+  password = 'Password123!abcd',
+): Promise<void> {
   const { hashPassword } = await import('../src/lib/crypto.ts');
   const { uuid } = await import('../src/lib/crypto.ts');
   const ts = new Date().toISOString();
-  await db.run('INSERT INTO users (id, email, name, password_hash, role, disabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
-    [uuid(), email.toLowerCase(), 'Admin', await hashPassword(password), 'admin', ts, ts]);
+  await db.run(
+    'INSERT INTO users (id, email, name, password_hash, role, disabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
+    [uuid(), email.toLowerCase(), 'Admin', await hashPassword(password), 'admin', ts, ts],
+  );
 }
 
-export async function seedEditor(db: Database, email = 'editor@example.com', password = 'Password123!abcd'): Promise<void> {
+export async function seedEditor(
+  db: Database,
+  email = 'editor@example.com',
+  password = 'Password123!abcd',
+): Promise<void> {
   const { hashPassword, uuid } = await import('../src/lib/crypto.ts');
   const ts = new Date().toISOString();
-  await db.run('INSERT INTO users (id, email, name, password_hash, role, disabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
-    [uuid(), email.toLowerCase(), 'Editor', await hashPassword(password), 'editor', ts, ts]);
+  await db.run(
+    'INSERT INTO users (id, email, name, password_hash, role, disabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)',
+    [uuid(), email.toLowerCase(), 'Editor', await hashPassword(password), 'editor', ts, ts],
+  );
 }

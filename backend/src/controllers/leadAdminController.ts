@@ -5,12 +5,18 @@ import { AppError } from '../lib/httpError.ts';
 import { toCsv } from '../lib/csv.ts';
 import type { LeadStatus } from '../models/index.ts';
 
-function repo(req: Request) { return new LeadRepo(req.app.locals.db); }
+function repo(req: Request) {
+  return new LeadRepo(req.app.locals.db);
+}
 
 export async function listLeads(req: Request, res: Response): Promise<void> {
   const filter = req.query as unknown as LeadFilter;
   const result = await repo(req).list(filter);
-  res.json({ success: true, data: result.items, meta: { total: result.total, page: result.page, pageSize: result.pageSize, totalPages: result.totalPages } });
+  res.json({
+    success: true,
+    data: result.items,
+    meta: { total: result.total, page: result.page, pageSize: result.pageSize, totalPages: result.totalPages },
+  });
 }
 
 export async function getLead(req: Request, res: Response): Promise<void> {
@@ -29,10 +35,31 @@ export async function updateLeadStatus(req: Request, res: Response): Promise<voi
 export async function exportLeadsCsv(req: Request, res: Response): Promise<void> {
   const filter = req.query as unknown as LeadFilter;
   const leads = await repo(req).listAllForExport(filter);
-  const headers = ['id', 'source', 'status', 'name', 'company', 'email', 'phone', 'message', 'createdAt', 'updatedAt', 'data'];
+  const headers = [
+    'id',
+    'source',
+    'status',
+    'name',
+    'company',
+    'email',
+    'phone',
+    'message',
+    'createdAt',
+    'updatedAt',
+    'data',
+  ];
   const rows = leads.map((l) => [
-    l.id, l.source, l.status, l.name ?? '', l.company ?? '', l.email, l.phone ?? '', l.message ?? '',
-    l.createdAt, l.updatedAt, JSON.stringify(l.data),
+    l.id,
+    l.source,
+    l.status,
+    l.name ?? '',
+    l.company ?? '',
+    l.email,
+    l.phone ?? '',
+    l.message ?? '',
+    l.createdAt,
+    l.updatedAt,
+    JSON.stringify(l.data),
   ]);
   const csv = toCsv(headers, rows);
   const filename = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -41,4 +68,3 @@ export async function exportLeadsCsv(req: Request, res: Response): Promise<void>
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.send(csv);
 }
-

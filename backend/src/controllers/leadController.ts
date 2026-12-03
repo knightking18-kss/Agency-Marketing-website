@@ -75,4 +75,3 @@ export async function createContactLead(req: Request, res: Response): Promise<vo
   const lead = await service(req).createLead(input, meta(req));
   res.status(201).json({ success: true, data: lead });
 }
-

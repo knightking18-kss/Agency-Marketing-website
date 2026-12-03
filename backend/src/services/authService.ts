@@ -26,7 +26,11 @@ export class AuthService {
     this.sessions = new SessionRepo(db);
   }
 
-  async login(email: string, password: string, meta: { userAgent?: string | null; ip?: string | null }): Promise<AuthResult> {
+  async login(
+    email: string,
+    password: string,
+    meta: { userAgent?: string | null; ip?: string | null },
+  ): Promise<AuthResult> {
     const user = await this.users.findByEmailWithSecret(email.trim().toLowerCase());
     // Always run verify to reduce user-enumeration timing signal.
     const ok = user ? await verifyPassword(password, user.passwordHash) : await verifyPassword(password, DUMMY_HASH);
@@ -40,8 +44,12 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + env.SESSION_TTL_DAYS * 86_400_000).toISOString();
 
     await this.sessions.create({
-      id: sessionId, userId: user.id, csrfToken, expiresAt,
-      userAgent: meta.userAgent ?? null, ip: meta.ip ?? null,
+      id: sessionId,
+      userId: user.id,
+      csrfToken,
+      expiresAt,
+      userAgent: meta.userAgent ?? null,
+      ip: meta.ip ?? null,
     });
     await this.users.touchLastLogin(user.id);
 

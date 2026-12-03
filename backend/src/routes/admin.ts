@@ -23,9 +23,17 @@ import { summary as analyticsSummary } from '../controllers/analyticsController.
 import { UpdateLeadStatusSchema, LeadFilterSchema } from '../validation/leads.ts';
 import { CreateUserSchema, UpdateUserSchema } from '../validation/auth.ts';
 import {
-  ServiceInputSchema, ServiceUpdateSchema, PortfolioInputSchema, PortfolioUpdateSchema,
-  TestimonialInputSchema, TestimonialUpdateSchema, TeamInputSchema, TeamUpdateSchema,
-  PostInputSchema, PostUpdateSchema, IdParamSchema,
+  ServiceInputSchema,
+  ServiceUpdateSchema,
+  PortfolioInputSchema,
+  PortfolioUpdateSchema,
+  TestimonialInputSchema,
+  TestimonialUpdateSchema,
+  TeamInputSchema,
+  TeamUpdateSchema,
+  PostInputSchema,
+  PostUpdateSchema,
+  IdParamSchema,
 } from '../validation/content.ts';
 
 export const adminRouter = Router();
@@ -40,7 +48,13 @@ const admin = requireAdmin;
 adminRouter.get('/leads', admin, validate(LeadFilterSchema, 'query'), leads.listLeads);
 adminRouter.get('/leads/export.csv', admin, validate(LeadFilterSchema, 'query'), leads.exportLeadsCsv);
 adminRouter.get('/leads/:id', admin, validate(IdParamSchema, 'params'), leads.getLead);
-adminRouter.patch('/leads/:id', admin, validate(IdParamSchema, 'params'), validate(UpdateLeadStatusSchema), leads.updateLeadStatus);
+adminRouter.patch(
+  '/leads/:id',
+  admin,
+  validate(IdParamSchema, 'params'),
+  validate(UpdateLeadStatusSchema),
+  leads.updateLeadStatus,
+);
 
 /* ------------------------------- users (admin) ------------------------------ */
 adminRouter.get('/users', admin, users.listUsers);
@@ -110,5 +124,3 @@ adminRouter.get('/analytics/summary', admin, analyticsSummary);
 
 // silence unused
 void param;
-
-

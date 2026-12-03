@@ -6,15 +6,24 @@ import { param } from '../middleware/validate.ts';
 import { AppError } from '../lib/httpError.ts';
 import { hashPassword } from '../lib/crypto.ts';
 
-function users(req: Request) { return new UserRepo(req.app.locals.db); }
-function sessions(req: Request) { return new SessionRepo(req.app.locals.db); }
+function users(req: Request) {
+  return new UserRepo(req.app.locals.db);
+}
+function sessions(req: Request) {
+  return new SessionRepo(req.app.locals.db);
+}
 
 export async function listUsers(req: Request, res: Response): Promise<void> {
   res.json({ success: true, data: await users(req).list() });
 }
 
 export async function createUser(req: Request, res: Response): Promise<void> {
-  const { email, name, password, role } = req.body as { email: string; name: string; password: string; role: 'admin' | 'editor' };
+  const { email, name, password, role } = req.body as {
+    email: string;
+    name: string;
+    password: string;
+    role: 'admin' | 'editor';
+  };
   const user = await new AuthService(req.app.locals.db).createUser({ email, name, password, role });
   res.status(201).json({ success: true, data: user });
 }
@@ -58,4 +67,3 @@ async function assertNotLastAdmin(repo: UserRepo, excludingId: string): Promise<
   const admins = all.filter((u) => u.role === 'admin' && !u.disabled && u.id !== excludingId);
   if (admins.length === 0) throw AppError.conflict('Cannot remove or disable the last admin');
 }
-

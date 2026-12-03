@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
-import { makeApp, seedAdmin, seedEditor, type CaptureMailer } from './helpers.ts';
+import { makeApp, seedAdmin, seedEditor } from './helpers.ts';
 import type { Database } from '../src/db/types.ts';
 
-let app: Express; let db: Database; let mailer: CaptureMailer;
+let app: Express;
+let db: Database;
 const ADMIN = { email: 'admin@example.com', password: 'Password123!abcd' };
 
 beforeEach(async () => {
-  ({ app, db, mailer } = await makeApp());
+  ({ app, db } = await makeApp());
   await seedAdmin(db, ADMIN.email, ADMIN.password);
 });
 
@@ -58,12 +59,19 @@ describe('Admin authentication', () => {
 describe('CSRF + RBAC', () => {
   it('admin mutation without CSRF token -> 403', async () => {
     const { cookieHeader } = await login();
-    const r = await request(app).post('/api/admin/services').set('Cookie', cookieHeader).send({ title: 'X', description: 'Y' });
+    const r = await request(app)
+      .post('/api/admin/services')
+      .set('Cookie', cookieHeader)
+      .send({ title: 'X', description: 'Y' });
     expect(r.status).toBe(403);
   });
   it('admin mutation with matching CSRF -> 201', async () => {
     const { cookieHeader, csrf } = await login();
-    const r = await request(app).post('/api/admin/services').set('Cookie', cookieHeader).set('X-CSRF-Token', csrf).send({ title: 'X', description: 'Y' });
+    const r = await request(app)
+      .post('/api/admin/services')
+      .set('Cookie', cookieHeader)
+      .set('X-CSRF-Token', csrf)
+      .send({ title: 'X', description: 'Y' });
     expect(r.status).toBe(201);
   });
   it('editor cannot access admin-only leads', async () => {
@@ -76,7 +84,11 @@ describe('CSRF + RBAC', () => {
   it('editor can manage content', async () => {
     await seedEditor(db);
     const { cookieHeader, csrf } = await login('editor@example.com', 'Password123!abcd');
-    const r = await request(app).post('/api/admin/services').set('Cookie', cookieHeader).set('X-CSRF-Token', csrf).send({ title: 'X', description: 'Y' });
+    const r = await request(app)
+      .post('/api/admin/services')
+      .set('Cookie', cookieHeader)
+      .set('X-CSRF-Token', csrf)
+      .send({ title: 'X', description: 'Y' });
     expect(r.status).toBe(201);
   });
   it('logout invalidates session', async () => {
@@ -89,8 +101,12 @@ describe('CSRF + RBAC', () => {
 
 describe('Lead management', () => {
   beforeEach(async () => {
-    await db.run("INSERT INTO leads (id, source, name, email, status, data, created_at, updated_at) VALUES ('1','contact','Alice','a@x.com','new','{}','2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')");
-    await db.run("INSERT INTO leads (id, source, name, email, status, data, created_at, updated_at) VALUES ('2','brand_enquiry','Bob','b@x.com','contacted','{}','2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')");
+    await db.run(
+      "INSERT INTO leads (id, source, name, email, status, data, created_at, updated_at) VALUES ('1','contact','Alice','a@x.com','new','{}','2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')",
+    );
+    await db.run(
+      "INSERT INTO leads (id, source, name, email, status, data, created_at, updated_at) VALUES ('2','brand_enquiry','Bob','b@x.com','contacted','{}','2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')",
+    );
   });
 
   it('lists + filters + searches + paginates', async () => {
@@ -106,14 +122,22 @@ describe('Lead management', () => {
 
   it('updates status', async () => {
     const { cookieHeader, csrf } = await login();
-    const r = await request(app).patch('/api/admin/leads/1').set('Cookie', cookieHeader).set('X-CSRF-Token', csrf).send({ status: 'qualified' });
+    const r = await request(app)
+      .patch('/api/admin/leads/1')
+      .set('Cookie', cookieHeader)
+      .set('X-CSRF-Token', csrf)
+      .send({ status: 'qualified' });
     expect(r.status).toBe(200);
     expect(r.body.data.status).toBe('qualified');
   });
 
   it('rejects invalid status (422)', async () => {
     const { cookieHeader, csrf } = await login();
-    const r = await request(app).patch('/api/admin/leads/1').set('Cookie', cookieHeader).set('X-CSRF-Token', csrf).send({ status: 'nope' });
+    const r = await request(app)
+      .patch('/api/admin/leads/1')
+      .set('Cookie', cookieHeader)
+      .set('X-CSRF-Token', csrf)
+      .send({ status: 'nope' });
     expect(r.status).toBe(422);
   });
 

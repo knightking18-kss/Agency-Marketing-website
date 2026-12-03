@@ -25,9 +25,18 @@ describe('password hashing (scrypt)', () => {
 
 describe('tokens', () => {
   it('randomToken is unique + url-safe', () => {
-    const a = randomToken(16); const b = randomToken(16);
-    expect(a).not.toBe(b); expect(a).toMatch(/^[A-Za-z0-9_-]+$/);
+    const a = randomToken(16);
+    const b = randomToken(16);
+    expect(a).not.toBe(b);
+    expect(a).toMatch(/^[A-Za-z0-9_-]+$/);
   });
-  it('sha256 stable', () => { expect(sha256('x')).toBe(sha256('x')); expect(sha256('x')).not.toBe(sha256('y')); });
-  it('safeEqual', () => { expect(safeEqual('abc', 'abc')).toBe(true); expect(safeEqual('abc', 'abd')).toBe(false); expect(safeEqual('a', 'aa')).toBe(false); });
+  it('sha256 stable', () => {
+    expect(sha256('x')).toBe(sha256('x'));
+    expect(sha256('x')).not.toBe(sha256('y'));
+  });
+  it('safeEqual', () => {
+    expect(safeEqual('abc', 'abc')).toBe(true);
+    expect(safeEqual('abc', 'abd')).toBe(false);
+    expect(safeEqual('a', 'aa')).toBe(false);
+  });
 });

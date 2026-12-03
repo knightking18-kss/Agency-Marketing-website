@@ -6,12 +6,20 @@ import { AppError } from '../lib/httpError.ts';
 import { env } from '../config/env.ts';
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']);
-const MIME_EXT: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/avif': '.avif', 'image/gif': '.gif' };
+const MIME_EXT: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/avif': '.avif',
+  'image/gif': '.gif',
+};
 
 export async function uploadMedia(req: Request, res: Response): Promise<void> {
-  const file = (req as Request & { file?: { buffer: Buffer; mimetype: string; originalname: string; size: number } }).file;
+  const file = (req as Request & { file?: { buffer: Buffer; mimetype: string; originalname: string; size: number } })
+    .file;
   if (!file) throw AppError.badRequest('No file uploaded (field name "file")');
-  if (!ALLOWED_MIME.has(file.mimetype)) throw new AppError(415, 'UNSUPPORTED_MEDIA_TYPE', `Unsupported file type: ${file.mimetype}`);
+  if (!ALLOWED_MIME.has(file.mimetype))
+    throw new AppError(415, 'UNSUPPORTED_MEDIA_TYPE', `Unsupported file type: ${file.mimetype}`);
   if (file.size > env.UPLOAD_MAX_BYTES) throw new AppError(413, 'PAYLOAD_TOO_LARGE', 'File too large');
 
   const storage = req.app.locals.storage;
@@ -36,6 +44,10 @@ export async function deleteMedia(req: Request, res: Response): Promise<void> {
   const repo = new MediaRepo(req.app.locals.db);
   const asset = await repo.delete(param(req, 'id'));
   if (!asset) throw AppError.notFound('Media not found');
-  try { await req.app.locals.storage.remove(asset.storageKey); } catch { /* best effort */ }
+  try {
+    await req.app.locals.storage.remove(asset.storageKey);
+  } catch {
+    /* best effort */
+  }
   res.json({ success: true, data: null });
 }

@@ -4,8 +4,12 @@ import { AppError } from '../lib/httpError.ts';
 import { param } from '../middleware/validate.ts';
 import { MediaRepo } from '../repositories/mediaRepo.ts';
 
-function svc(req: Request) { return new ContentService(req.app.locals.db); }
-function id(req: Request) { return param(req, 'id'); }
+function svc(req: Request) {
+  return new ContentService(req.app.locals.db);
+}
+function id(req: Request) {
+  return param(req, 'id');
+}
 
 /* =============================== SERVICES =============================== */
 
@@ -153,4 +157,3 @@ function isAdmin(req: Request): boolean {
   // admin/editor content routes set req.auth; public routes don't. Public callers see published only.
   return !!req.auth;
 }
-

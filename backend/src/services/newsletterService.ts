@@ -83,7 +83,9 @@ export class NewsletterService {
         headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
       });
     } catch (err) {
-      logger.error('newsletter confirmation-sent email failed', { err: err instanceof Error ? err.message : String(err) });
+      logger.error('newsletter confirmation-sent email failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
     return true;
   }

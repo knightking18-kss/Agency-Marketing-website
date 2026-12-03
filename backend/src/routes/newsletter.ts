@@ -7,7 +7,14 @@ import { subscribe, confirm, unsubscribe } from '../controllers/newsletterContro
 
 export const newsletterRouter = Router();
 
-newsletterRouter.post('/subscribe', publicLimiter, honeypot, captchaProtection, validate(NewsletterSubscribeSchema), subscribe);
+newsletterRouter.post(
+  '/subscribe',
+  publicLimiter,
+  honeypot,
+  captchaProtection,
+  validate(NewsletterSubscribeSchema),
+  subscribe,
+);
 // confirmation link from email (GET) — token in query
 newsletterRouter.get('/confirm', confirm);
 // unsubscribe: one-click POST (RFC 8058 List-Unsubscribe-Post) + GET link

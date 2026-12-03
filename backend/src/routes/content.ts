@@ -1,7 +1,15 @@
 import { Router } from 'express';
 import {
-  listServices, getService, listPortfolio, getPortfolio, listTestimonials, getTestimonial,
-  listTeam, getTeamMember, listPosts, getPost,
+  listServices,
+  getService,
+  listPortfolio,
+  getPortfolio,
+  listTestimonials,
+  getTestimonial,
+  listTeam,
+  getTeamMember,
+  listPosts,
+  getPost,
 } from '../controllers/contentController.ts';
 
 /** Public read-only content API (published only). */

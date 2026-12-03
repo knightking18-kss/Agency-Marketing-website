@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 export const LoginSchema = z.object({
-  email: z.email().max(254).transform((s) => s.trim().toLowerCase()),
+  email: z
+    .email()
+    .max(254)
+    .transform((s) => s.trim().toLowerCase()),
   password: z.string().min(1).max(200),
 });
 
@@ -11,7 +14,10 @@ export const ChangePasswordSchema = z.object({
 });
 
 export const CreateUserSchema = z.object({
-  email: z.email().max(254).transform((s) => s.trim().toLowerCase()),
+  email: z
+    .email()
+    .max(254)
+    .transform((s) => s.trim().toLowerCase()),
   name: z.string().trim().min(1).max(200),
   password: z.string().min(12, 'Password must be at least 12 characters').max(200),
   role: z.enum(['admin', 'editor']),
@@ -26,7 +32,10 @@ export const UpdateUserSchema = z.object({
 
 // ---- newsletter ----
 export const NewsletterSubscribeSchema = z.object({
-  email: z.email().max(254).transform((s) => s.trim().toLowerCase()),
+  email: z
+    .email()
+    .max(254)
+    .transform((s) => s.trim().toLowerCase()),
   source: z.string().trim().max(120).optional(),
   captchaToken: z.string().optional(),
 });

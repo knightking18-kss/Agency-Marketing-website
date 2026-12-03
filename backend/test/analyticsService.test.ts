@@ -6,7 +6,11 @@ describe('AnalyticsService', () => {
   it('tracks and summarizes', async () => {
     const db = await makeDb();
     const svc = new AnalyticsService(db);
-    await svc.track({ name: 'cta_click', path: '/home?x=1', props: { label: 'Start', email: 'pii@x.com', name: 'secret' } });
+    await svc.track({
+      name: 'cta_click',
+      path: '/home?x=1',
+      props: { label: 'Start', email: 'pii@x.com', name: 'secret' },
+    });
     await svc.track({ name: 'form_submission', path: '/contact', props: { source: 'contact' } });
     await svc.track({ name: 'form_submission', path: '/contact' });
 
@@ -19,7 +23,11 @@ describe('AnalyticsService', () => {
   it('strips PII keys and query strings from path', async () => {
     const db = await makeDb();
     const svc = new AnalyticsService(db);
-    await svc.track({ name: 'page_view', path: '/x?email=a@b.com#frag', props: { email: 'a@b.com', phone: '1', ok: 'fine' } });
+    await svc.track({
+      name: 'page_view',
+      path: '/x?email=a@b.com#frag',
+      props: { email: 'a@b.com', phone: '1', ok: 'fine' },
+    });
     const rows = await db.query<{ props: string; path: string }>('SELECT props, path FROM analytics_events');
     const props = JSON.parse(rows[0]!.props);
     expect(props).not.toHaveProperty('email');

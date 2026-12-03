@@ -23,7 +23,14 @@ describe('LeadService', () => {
   });
 
   it('sends agency notification + visitor auto-reply', async () => {
-    await svc.createLead({ source: 'brand_enquiry', name: 'Acme', company: 'Acme', email: 'a@b.com', message: 'brief', data: { budget: '1L' } });
+    await svc.createLead({
+      source: 'brand_enquiry',
+      name: 'Acme',
+      company: 'Acme',
+      email: 'a@b.com',
+      message: 'brief',
+      data: { budget: '1L' },
+    });
     expect(mailer.sent).toHaveLength(2);
     const to = mailer.sent.map((m) => (Array.isArray(m.to) ? m.to[0] : m.to));
     expect(to).toContain('a@b.com'); // auto-reply
@@ -32,7 +39,9 @@ describe('LeadService', () => {
 
   it('does NOT fail the lead if email delivery throws', async () => {
     const throwing = new CaptureMailer();
-    throwing.send = async () => { throw new Error('smtp down'); };
+    throwing.send = async () => {
+      throw new Error('smtp down');
+    };
     const s = new LeadService(db, throwing);
     const lead = await s.createLead({ source: 'contact', name: 'A', email: 'a@b.com', message: 'x' });
     expect(lead.id).toBeTruthy();

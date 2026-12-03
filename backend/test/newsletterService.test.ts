@@ -13,7 +13,7 @@ beforeEach(async () => {
   svc = new NewsletterService(db, mailer);
 });
 
-function tokenFromEmail(text: string, key: 'token'): string {
+function tokenFromEmail(text: string): string {
   const m = text.match(/token=([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('no token in email: ' + text);
   return m[1]!;
@@ -30,33 +30,38 @@ describe('NewsletterService (double opt-in)', () => {
 
   it('does not leak enumeration for already-confirmed', async () => {
     await svc.subscribe('a@b.com');
-    const token = tokenFromEmail(mailer.sent[0]!.text, 'token');
+    const token = tokenFromEmail(mailer.sent[0]!.text);
     await svc.confirm(token);
     mailer.clear();
     const r = await svc.subscribe('a@b.com'); // already confirmed
     expect(r.ok).toBe(true); // still generic
     // no duplicate pending row
-    const rows = await db.query<{ n: number }>('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE email = ?', ['a@b.com']);
+    const rows = await db.query<{ n: number }>('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE email = ?', [
+      'a@b.com',
+    ]);
     expect(Number(rows[0]!.n)).toBe(1);
   });
 
   it('confirm token is single-use + stored hashed', async () => {
     await svc.subscribe('a@b.com');
-    const token = tokenFromEmail(mailer.sent[0]!.text, 'token');
+    const token = tokenFromEmail(mailer.sent[0]!.text);
     expect(await svc.confirm(token)).toBe(true);
     // reusing the confirm token fails
     expect(await svc.confirm(token)).toBe(false);
-    const row = await db.query<{ status: string; confirm_token_hash: string | null }>('SELECT status, confirm_token_hash FROM newsletter_subscribers');
+    const row = await db.query<{ status: string; confirm_token_hash: string | null }>(
+      'SELECT status, confirm_token_hash FROM newsletter_subscribers',
+    );
     expect(row[0]!.status).toBe('confirmed');
     expect(row[0]!.confirm_token_hash).toBeNull();
   });
 
   it('unsubscribe via token; unknown token returns false', async () => {
     await svc.subscribe('a@b.com');
-    await svc.confirm(tokenFromEmail(mailer.sent[0]!.text, 'token'));
+    await svc.confirm(tokenFromEmail(mailer.sent[0]!.text));
     // find unsubscribe token in the "you're subscribed" email
-    const subscribedMail = mailer.sent.find((m) => m.subject.includes("subscribed")) ?? mailer.sent[mailer.sent.length - 1]!;
-    const unsubToken = tokenFromEmail(subscribedMail.text, 'token');
+    const subscribedMail =
+      mailer.sent.find((m) => m.subject.includes('subscribed')) ?? mailer.sent[mailer.sent.length - 1]!;
+    const unsubToken = tokenFromEmail(subscribedMail.text);
     expect(await svc.unsubscribe(unsubToken)).toBe(true);
     expect(await svc.unsubscribe('nonexistent')).toBe(false);
     const row = await db.query<{ status: string }>('SELECT status FROM newsletter_subscribers');
@@ -66,7 +71,9 @@ describe('NewsletterService (double opt-in)', () => {
   it('email is lowercased + deduped', async () => {
     await svc.subscribe('A@B.com');
     await svc.subscribe('a@b.com');
-    const rows = await db.query<{ n: number }>('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE email = ?', ['a@b.com']);
+    const rows = await db.query<{ n: number }>('SELECT COUNT(*) AS n FROM newsletter_subscribers WHERE email = ?', [
+      'a@b.com',
+    ]);
     expect(Number(rows[0]!.n)).toBe(1);
   });
 });

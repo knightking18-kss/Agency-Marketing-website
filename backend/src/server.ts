@@ -23,7 +23,13 @@ async function main() {
   const app = createApp({ db, mailer, storage });
 
   const server = app.listen(env.PORT, env.HOST, () => {
-    logger.info('backend listening', { port: env.PORT, host: env.HOST, driver: db.driver, mail: mailer.name, env: env.NODE_ENV });
+    logger.info('backend listening', {
+      port: env.PORT,
+      host: env.HOST,
+      driver: db.driver,
+      mail: mailer.name,
+      env: env.NODE_ENV,
+    });
   });
 
   // graceful shutdown

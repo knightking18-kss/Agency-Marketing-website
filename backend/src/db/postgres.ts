@@ -64,11 +64,11 @@ export class PostgresDatabase implements Database {
     const client = await this.pool.connect();
     const tx: Database = {
       driver: 'postgres',
-      query: async <R,>(sql: string, params: readonly SqlParam[] = []) => {
+      query: async <R>(sql: string, params: readonly SqlParam[] = []) => {
         const res = await client.query(toPgPlaceholders(sql), norm(params));
         return res.rows as R[];
       },
-      get: async <R,>(sql: string, params: readonly SqlParam[] = []) => {
+      get: async <R>(sql: string, params: readonly SqlParam[] = []) => {
         const res = await client.query(toPgPlaceholders(sql), norm(params));
         return (res.rows as R[])[0];
       },
@@ -79,7 +79,7 @@ export class PostgresDatabase implements Database {
       exec: async (sql: string) => {
         await client.query(sql);
       },
-      transaction: <R,>(inner: (t: Database) => Promise<R>) => inner(tx),
+      transaction: <R>(inner: (t: Database) => Promise<R>) => inner(tx),
       close: async () => {},
     };
     try {

@@ -68,4 +68,3 @@ export class SqliteDatabase implements Database {
     this.db.close();
   }
 }
-

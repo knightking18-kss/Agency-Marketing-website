@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 const optStr = (max: number) => z.string().trim().max(max).nullable().optional();
 const boolish = z.preprocess((v) => v === true || v === 1 || v === '1' || v === 'true', z.boolean()).optional();
-const slug = z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid slug').max(80);
+const slug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid slug')
+  .max(80);
 
 // services
 export const ServiceInputSchema = z.object({
@@ -50,7 +55,13 @@ export const TeamInputSchema = z.object({
   role: optStr(200),
   bio: optStr(5000),
   photoUrl: optStr(2048),
-  email: z.email().max(254).nullable().optional().or(z.literal('')).transform((s) => (s ? s : null)),
+  email: z
+    .email()
+    .max(254)
+    .nullable()
+    .optional()
+    .or(z.literal(''))
+    .transform((s) => (s ? s : null)),
   position: z.coerce.number().int().optional(),
   published: boolish,
 });

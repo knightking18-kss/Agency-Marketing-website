@@ -6,7 +6,7 @@ import { env } from '../config/env.ts';
 
 export interface ErrorBody {
   success: false;
-  error: string;       // safe, human-readable (kept a string for frontend compatibility)
+  error: string; // safe, human-readable (kept a string for frontend compatibility)
   code: ErrorCode;
   details?: unknown;
   requestId?: string;
@@ -22,18 +22,32 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   let expose = false;
 
   if (err instanceof AppError) {
-    status = err.status; code = err.code; message = err.message; details = err.details; expose = err.expose;
+    status = err.status;
+    code = err.code;
+    message = err.message;
+    details = err.details;
+    expose = err.expose;
   } else if (err instanceof ZodError) {
-    status = 422; code = 'VALIDATION_ERROR'; message = 'Validation failed';
-    details = err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })); expose = true;
+    status = 422;
+    code = 'VALIDATION_ERROR';
+    message = 'Validation failed';
+    details = err.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+    expose = true;
   } else if (isHttpError(err)) {
-    status = err.status ?? 400; code = 'BAD_REQUEST'; message = err.message || 'Bad request'; expose = status < 500;
+    status = err.status ?? 400;
+    code = 'BAD_REQUEST';
+    message = err.message || 'Bad request';
+    expose = status < 500;
   } else if (err instanceof SyntaxError && 'body' in err) {
-    status = 400; code = 'BAD_REQUEST'; message = 'Malformed JSON body'; expose = true;
+    status = 400;
+    code = 'BAD_REQUEST';
+    message = 'Malformed JSON body';
+    expose = true;
   } else if (isMulterError(err)) {
     status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     code = err.code === 'LIMIT_FILE_SIZE' ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST';
-    message = err.code === 'LIMIT_FILE_SIZE' ? 'File too large' : `Upload error: ${err.message}`; expose = true;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'File too large' : `Upload error: ${err.message}`;
+    expose = true;
   }
 
   // safe client-facing message only when exposed; otherwise generic. In non-prod we keep detail for debugging.
@@ -45,7 +59,10 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   const log = req.logger ?? logger;
   log.error('request error', {
     err: err instanceof Error ? { name: err.name, message: err.message } : { message: String(err) },
-    status, code, path: req.originalUrl.split('?')[0], method: req.method,
+    status,
+    code,
+    path: req.originalUrl.split('?')[0],
+    method: req.method,
     // stack only in non-production logs
     stack: !env.isProduction && err instanceof Error ? err.stack : undefined,
   });
@@ -65,4 +82,3 @@ function isMulterError(e: unknown): e is { name: string; code: string; message: 
 export function notFoundHandler(req: Request, res: Response): void {
   res.status(404).json({ success: false, error: 'Resource not found', code: 'NOT_FOUND', requestId: req.requestId });
 }
-

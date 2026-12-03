@@ -1,8 +1,18 @@
 import { z } from 'zod';
 
-const email = z.email().max(254).transform((s) => s.trim().toLowerCase());
+const email = z
+  .email()
+  .max(254)
+  .transform((s) => s.trim().toLowerCase());
 const trimmed = (max: number) => z.string().trim().min(1).max(max);
-const optionalTrimmed = (max: number) => z.string().trim().max(max).optional().or(z.literal('')).transform((s) => (s ? s : undefined));
+const optionalTrimmed = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .or(z.literal(''))
+    .transform((s) => (s ? s : undefined));
 
 // ---- public form schemas ----
 
@@ -23,7 +33,14 @@ export const CreatorApplicationSchema = z.object({
   city: trimmed(120),
   email,
   phone: trimmed(60),
-  portfolio: z.string().trim().url().max(2048).or(z.literal('')).optional().transform((s) => (s ? s : undefined)),
+  portfolio: z
+    .string()
+    .trim()
+    .url()
+    .max(2048)
+    .or(z.literal(''))
+    .optional()
+    .transform((s) => (s ? s : undefined)),
   captchaToken: z.string().optional(),
 });
 

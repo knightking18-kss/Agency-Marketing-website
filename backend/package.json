@@ -4,7 +4,9 @@
   "private": true,
   "description": "Production-quality backend for MSM Entertainment (leads, admin auth, content, newsletter, analytics).",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "node --watch src/server.ts",
     "start": "node src/server.ts",

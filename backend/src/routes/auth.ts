@@ -12,4 +12,3 @@ authRouter.post('/login', loginLimiter, validate(LoginSchema), login);
 authRouter.post('/logout', requireAuth, csrfProtection, logout);
 authRouter.get('/me', requireAuth, me);
 authRouter.post('/password', requireAuth, adminLimiter, csrfProtection, validate(ChangePasswordSchema), changePassword);
-

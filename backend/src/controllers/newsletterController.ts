@@ -3,11 +3,16 @@ import { NewsletterService } from '../services/newsletterService.ts';
 import { honeypotTriggered } from '../middleware/spam.ts';
 import { NewsletterRepo } from '../repositories/newsletterRepo.ts';
 
-function service(req: Request) { return new NewsletterService(req.app.locals.db, req.app.locals.mailer); }
+function service(req: Request) {
+  return new NewsletterService(req.app.locals.db, req.app.locals.mailer);
+}
 
 export async function subscribe(req: Request, res: Response): Promise<void> {
   // honeypot silently accepted
-  if (honeypotTriggered(req)) { res.status(200).json({ success: true }); return; }
+  if (honeypotTriggered(req)) {
+    res.status(200).json({ success: true });
+    return;
+  }
   const { email, source } = req.body as { email: string; source?: string };
   await service(req).subscribe(email, source);
   // Always generic to prevent email enumeration.

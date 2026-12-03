@@ -60,7 +60,9 @@ export class LeadService {
       logger.warn('analytics insert failed', { err: msg(err) });
     }
 
-    await this.notify(lead).catch((err) => logger.error('lead notification email failed', { err: msg(err), leadId: lead.id }));
+    await this.notify(lead).catch((err) =>
+      logger.error('lead notification email failed', { err: msg(err), leadId: lead.id }),
+    );
     return lead;
   }
 
@@ -78,7 +80,13 @@ export class LeadService {
     const reply = autoReplyEmail({ name: lead.name, sourceLabel });
 
     const tasks: Promise<void>[] = [
-      this.mailer.send({ to: env.AGENCY_NOTIFICATION_EMAIL, subject: agency.subject, text: agency.text, html: agency.html, replyTo: lead.email }),
+      this.mailer.send({
+        to: env.AGENCY_NOTIFICATION_EMAIL,
+        subject: agency.subject,
+        text: agency.text,
+        html: agency.html,
+        replyTo: lead.email,
+      }),
     ];
     // auto-reply to the visitor (don't auto-reply to obvious no-reply/role addresses blindly; still send)
     tasks.push(this.mailer.send({ to: lead.email, subject: reply.subject, text: reply.text, html: reply.html }));
@@ -101,9 +109,14 @@ function leadToFields(lead: Lead): { label: string; value: string }[] {
 }
 
 function prettify(k: string): string {
-  return k.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b\w/g, (c) => c.toUpperCase());
+  return k
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function msg(e: unknown): string { return e instanceof Error ? e.message : String(e); }
+function msg(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
 
 export { leadToFields };

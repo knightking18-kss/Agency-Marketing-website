@@ -1,7 +1,7 @@
 /** Email message builders (plain-text + minimal HTML). */
 
 export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
 export interface LeadEmailData {
@@ -24,7 +24,12 @@ export function agencyNotificationEmail(d: LeadEmailData): { subject: string; te
   ];
   if (d.leadUrl) lines.push('', `View in admin: ${d.leadUrl}`);
   const text = lines.join('\n');
-  const rows = d.fields.map((f) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${escapeHtml(f.label)}</td><td style="padding:4px 0">${escapeHtml(f.value)}</td></tr>`).join('');
+  const rows = d.fields
+    .map(
+      (f) =>
+        `<tr><td style="padding:4px 12px 4px 0;color:#666">${escapeHtml(f.label)}</td><td style="padding:4px 0">${escapeHtml(f.value)}</td></tr>`,
+    )
+    .join('');
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.5">
     <h2 style="margin:0 0 12px">New ${escapeHtml(d.sourceLabel)}</h2>
     <table style="border-collapse:collapse">${rows}</table>
@@ -34,7 +39,11 @@ export function agencyNotificationEmail(d: LeadEmailData): { subject: string; te
   return { subject, text, html };
 }
 
-export function autoReplyEmail(d: { name?: string | null; sourceLabel: string; brandName?: string }): { subject: string; text: string; html: string } {
+export function autoReplyEmail(d: { name?: string | null; sourceLabel: string; brandName?: string }): {
+  subject: string;
+  text: string;
+  html: string;
+} {
   const brand = d.brandName ?? 'MSM Entertainment';
   const first = (d.name ?? '').split(' ')[0] || 'there';
   const subject = `We received your ${d.sourceLabel.toLowerCase()}`;

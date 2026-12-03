@@ -21,16 +21,14 @@ for (const file of ['.env', '.env.local']) {
 }
 
 const bool = (def: boolean) =>
-  z
-    .preprocess((v) => {
-      if (v === undefined || v === '') return def;
-      if (typeof v === 'boolean') return v;
-      const s = String(v).trim().toLowerCase();
-      return s === '1' || s === 'true' || s === 'yes' || s === 'on';
-    }, z.boolean());
+  z.preprocess((v) => {
+    if (v === undefined || v === '') return def;
+    if (typeof v === 'boolean') return v;
+    const s = String(v).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'yes' || s === 'on';
+  }, z.boolean());
 
-const int = (def: number) =>
-  z.preprocess((v) => (v === undefined || v === '' ? def : Number(v)), z.number().int());
+const int = (def: number) => z.preprocess((v) => (v === undefined || v === '' ? def : Number(v)), z.number().int());
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -40,7 +38,9 @@ const EnvSchema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:4173'),
 
   CORS_ORIGINS: z.string().default('http://localhost:4173,http://localhost:3000'),
-  TRUST_PROXY: z.preprocess((v) => (v === undefined || v === '' ? 0 : Number(v) || v), z.union([z.number(), z.string()])).default(0),
+  TRUST_PROXY: z
+    .preprocess((v) => (v === undefined || v === '' ? 0 : Number(v) || v), z.union([z.number(), z.string()]))
+    .default(0),
 
   DB_DRIVER: z.enum(['sqlite', 'postgres']).default('sqlite'),
   SQLITE_PATH: z.string().default('./data/app.sqlite'),
@@ -81,7 +81,9 @@ const EnvSchema = z.object({
   UPLOAD_MAX_BYTES: int(5 * 1024 * 1024),
   UPLOADS_PUBLIC_URL: z.string().default(''),
 
-  ANALYTICS_SAMPLE_RATE: z.preprocess((v) => (v === undefined || v === '' ? 1 : Number(v)), z.number().min(0).max(1)).default(1),
+  ANALYTICS_SAMPLE_RATE: z
+    .preprocess((v) => (v === undefined || v === '' ? 1 : Number(v)), z.number().min(0).max(1))
+    .default(1),
 
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
@@ -111,7 +113,9 @@ function parseEnv(): Env {
     throw new Error('DATABASE_URL is required when DB_DRIVER=postgres.');
   }
 
-  const corsOrigins = e.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
+  const corsOrigins = e.CORS_ORIGINS.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (isProduction && corsOrigins.includes('*')) {
     throw new Error("CORS_ORIGINS='*' is not allowed in production; provide an explicit allowlist.");
   }

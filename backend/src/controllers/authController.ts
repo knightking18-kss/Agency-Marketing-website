@@ -49,7 +49,10 @@ export async function changePassword(req: Request, res: Response): Promise<void>
   const { currentPassword, newPassword } = req.body as { currentPassword: string; newPassword: string };
   await service(req).changePassword(req.auth.user.id, currentPassword, newPassword);
   // current session was invalidated; re-issue a fresh session for convenience
-  const reauth = await service(req).login(req.auth.user.email, newPassword, { userAgent: req.header('user-agent') ?? null, ip: req.ip ?? null });
+  const reauth = await service(req).login(req.auth.user.email, newPassword, {
+    userAgent: req.header('user-agent') ?? null,
+    ip: req.ip ?? null,
+  });
   setSessionCookies(res, reauth.sessionToken, reauth.csrfToken, env.SESSION_TTL_DAYS * 86_400_000);
   res.status(200).json({ success: true, data: { csrfToken: reauth.csrfToken } });
 }

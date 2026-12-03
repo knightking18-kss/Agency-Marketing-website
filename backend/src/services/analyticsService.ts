@@ -3,10 +3,27 @@ import { AnalyticsRepo } from '../repositories/analyticsRepo.ts';
 import { env } from '../config/env.ts';
 
 // Keys that may carry PII; stripped before storage.
-const PII_KEYS = new Set(['email', 'name', 'phone', 'ip', 'address', 'userid', 'user_id', 'firstname', 'lastname', 'message']);
+const PII_KEYS = new Set([
+  'email',
+  'name',
+  'phone',
+  'ip',
+  'address',
+  'userid',
+  'user_id',
+  'firstname',
+  'lastname',
+  'message',
+]);
 const MAX_PROPS_BYTES = 2048;
 const ALLOWED_EVENT_NAMES = new Set([
-  'page_view', 'form_submission', 'cta_click', 'newsletter_subscribe', 'outbound_click', 'search', 'custom',
+  'page_view',
+  'form_submission',
+  'cta_click',
+  'newsletter_subscribe',
+  'outbound_click',
+  'search',
+  'custom',
 ]);
 
 export interface TrackInput {
@@ -17,7 +34,9 @@ export interface TrackInput {
 
 export class AnalyticsService {
   private readonly repo: AnalyticsRepo;
-  constructor(db: Database) { this.repo = new AnalyticsRepo(db); }
+  constructor(db: Database) {
+    this.repo = new AnalyticsRepo(db);
+  }
 
   async track(input: TrackInput): Promise<boolean> {
     // sampling for very high traffic
@@ -30,16 +49,19 @@ export class AnalyticsService {
   }
 
   summary(sinceIso?: string) {
-    return Promise.all([
-      this.repo.countsByName(sinceIso),
-      this.repo.totals(),
-      this.repo.topPaths(10, sinceIso),
-    ]).then(([countsByName, totals, topPaths]) => ({ countsByName, totals, topPaths }));
+    return Promise.all([this.repo.countsByName(sinceIso), this.repo.totals(), this.repo.topPaths(10, sinceIso)]).then(
+      ([countsByName, totals, topPaths]) => ({ countsByName, totals, topPaths }),
+    );
   }
 }
 
 function sanitizeName(name: string): string {
-  const n = name.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 64) || 'custom';
+  const n =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_')
+      .slice(0, 64) || 'custom';
   return ALLOWED_EVENT_NAMES.has(n) ? n : `custom.${n}`.slice(0, 64);
 }
 

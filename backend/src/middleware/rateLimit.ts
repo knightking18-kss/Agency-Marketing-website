@@ -8,7 +8,14 @@ function keyGenerator(req: Request): string {
 }
 
 const handler = (_req: Request, res: import('express').Response) => {
-  res.status(429).json({ success: false, error: 'Too many requests, please try again later', code: 'RATE_LIMITED', retryAfterMs: env.RATE_LIMIT_WINDOW_MS });
+  res
+    .status(429)
+    .json({
+      success: false,
+      error: 'Too many requests, please try again later',
+      code: 'RATE_LIMITED',
+      retryAfterMs: env.RATE_LIMIT_WINDOW_MS,
+    });
 };
 
 /** Public endpoints (forms, newsletter, analytics). */
