@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS analytics_events;
+DROP TABLE IF EXISTS newsletter_subscribers;
+DROP TABLE IF EXISTS media;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS team_members;
+DROP TABLE IF EXISTS testimonials;
+DROP TABLE IF EXISTS portfolio_items;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS leads;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS schema_migrations;

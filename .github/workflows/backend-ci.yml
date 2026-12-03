@@ -1,0 +1,75 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main, add-backend]
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite:
+    name: typecheck + lint + test (sqlite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+        env:
+          NODE_ENV: test
+          DB_DRIVER: sqlite
+          SQLITE_PATH: ':memory:'
+          MAIL_TRANSPORT: log
+          LOG_LEVEL: error
+
+  postgres:
+    name: typecheck + test (postgres)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      # verify dialect-neutral migrations + seed apply cleanly on real PostgreSQL
+      - run: npm run migrate
+        env:
+          DB_DRIVER: postgres
+          DATABASE_URL: postgres://test:test@localhost:5432/test
+      - run: npm run seed
+        env:
+          DB_DRIVER: postgres
+          DATABASE_URL: postgres://test:test@localhost:5432/test
+          NODE_ENV: test
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: Password123!abcd
